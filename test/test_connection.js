@@ -202,6 +202,37 @@ describe("Query", function () {
   });
 });
 
+describe("Query timeout", function () {
+  const longQuery =
+    "UNWIND RANGE(1,100000) AS x UNWIND RANGE(1, 100000) AS y RETURN COUNT(x + y);";
+
+  it("should abort a query that exceeds the timeout", async function () {
+    const newConn = new lbug.Connection(db);
+    await newConn.setQueryTimeout(1);
+    try {
+      await newConn.query(longQuery);
+      assert.fail("No error thrown when the query times out.");
+    } catch (e) {
+      assert.equal(e.message, "Interrupted.");
+    }
+    await newConn.close();
+  });
+
+  it("should be available in the sync API", async function () {
+    const lbugSync = require("../package/nodejs/sync");
+    await lbugSync.init();
+    const syncDb = new lbugSync.Database(":memory:");
+    const syncConn = new lbugSync.Connection(syncDb);
+    syncConn.setQueryTimeout(1);
+    const queryResult = syncConn.query(longQuery);
+    assert.isFalse(queryResult.isSuccess());
+    assert.equal(queryResult.getErrorMessage(), "Interrupted.");
+    queryResult.close();
+    syncConn.close();
+    syncDb.close();
+  });
+});
+
 describe("Close", function () {
   it("should close the connection", async function () {
     const newConn = new lbug.Connection(db);
