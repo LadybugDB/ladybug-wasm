@@ -431,7 +431,7 @@ EMSCRIPTEN_BINDINGS(lbug_wasm) {
         .constructor<Database*>()
         .function("setMaxNumThreadForExec", &Connection::setMaxNumThreadForExec)
         .function("getMaxNumThreadForExec", &Connection::getMaxNumThreadForExec)
-        .function("setQueryTimeOut", &Connection::setQueryTimeOut)
+        .function("setQueryTimeout", &Connection::setQueryTimeOut)
         .function("query", &connectionQueryWrapper, allow_raw_pointers())
         .function("prepare", &connectionPrepareWrapper, allow_raw_pointers())
         .function("execute", &connectionExecuteWrapper, allow_raw_pointers());
